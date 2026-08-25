@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ticket Support Console</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 22px 40px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .header p {
+            margin: 6px 0 0;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        textarea {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .generate-button {
+            background: #16a34a;
+            margin-right: 10px;
+        }
+
+        .generate-button:hover {
+            background: #15803d;
+        }
+
+        .secondary-button {
+            margin-top: 0;
+            background: #475569;
+            padding: 9px 15px;
+            font-size: 13px;
+        }
+
+        .secondary-button:hover {
+            background: #334155;
+        }
+
+        .result {
+            display: none;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            background: #e2e8f0;
+        }
+
+        .auto {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .escalate {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .information {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .result-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .result-item strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .ai-response {
+            margin-top: 18px;
+            padding: 18px;
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            white-space: pre-wrap;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .history-header h2 {
+            margin: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-auto {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-l2 {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .empty-history {
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 9px;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            .grid,
+            .result-grid,
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .history-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .generate-button {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>AI Ticket Support Console</h1>
+        <p>RAG + ChromaDB + Ollama + FastAPI</p>
+    </div>
+
+    <div class="container">
+
+        <!-- CREATE TICKET -->
+
+        <div class="card">
+
+            <h2>Create Support Ticket</h2>
+
+            <div class="grid">
+
+                <div class="field">
+                    <label for="ticket_id">Ticket ID</label>
+                    <input
+                        type="text"
+                        id="ticket_id"
+                        placeholder="TKT-1001">
+                </div>
+
+                <div class="field">
+                    <label for="customer_id">Customer ID</label>
+                    <input
+                        type="text"
+                        id="customer_id"
+                        placeholder="CUST-1001">
+                </div>
+
+                <div class="field">
+                    <label for="customer_name">Customer Name</label>
+                    <input
+                        type="text"
+                        id="customer_name"
+                        placeholder="Test Customer">
+                </div>
+
+                <div class="field">
+                    <label for="transaction_id">Transaction ID</label>
+                    <input
+                        type="text"
+                        id="transaction_id"
+                        placeholder="TXN-80001">
+                </div>
+
+                <div class="field">
+                    <label for="transaction_date_time">
+                        Transaction Date/Time
+                    </label>
+
+                    <input
+                        type="text"
+                        id="transaction_date_time"
+                        placeholder="2026-08-25 13:30:00">
+                </div>
+
+                <div class="field full">
+                    <label for="description">
+                        Customer Issue
+                    </label>
+
+                    <textarea
+                        id="description"
+                        placeholder="Describe the customer's payment issue..."></textarea>
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="generate-button"
+                onclick="generateTicket()">
+                Generate Sample Ticket
+            </button>
+
+            <button
+                id="analyzeButton"
+                type="button"
+                onclick="analyzeTicket()">
+                Analyze Ticket
+            </button>
+
+        </div>
+
+
+        <!-- CURRENT RESULT -->
+
+        <div class="card result" id="resultCard">
+
+            <h2>AI Ticket Analysis</h2>
+
+            <div id="statusBox" class="status">
+                Analyzing ticket...
+            </div>
+
+            <div class="result-grid">
+
+                <div class="result-item">
+                    <strong>Ticket ID</strong>
+                    <span id="resultTicket">-</span>
+                </div>
+
+                <div class="result-item">
+                    <strong>Category</strong>
+                    <span id="resultCategory">-</span>
+                </div>
+
+                <div class="result-item">
+                    <strong>Error Code</strong>
+                    <span id="resultError">-</span>
+                </div>
+
+                <div class="result-item">
+                    <strong>Issue</strong>
+                    <span id="resultIssue">-</span>
+                </div>
+
+                <div class="result-item">
+                    <strong>Priority</strong>
+                    <span id="resultPriority">-</span>
+                </div>
+
+                <div class="result-item">
+                    <strong>Assigned To</strong>
+                    <span id="resultAssigned">-</span>
+                </div>
+
+            </div>
+
+            <div
+                class="ai-response"
+                id="aiResponse">
+            </div>
+
+        </div>
+
+
+        <!-- TICKET DASHBOARD -->
+
+        <div class="card">
+
+            <div class="history-header">
+                <h2>Ticket Dashboard</h2>
+
+                <button
+                    type="button"
+                    class="secondary-button"
+                    onclick="clearHistory()">
+                    Clear History
+                </button>
+            </div>
+
+            <div class="dashboard-stats">
+
+                <div class="stat">
+                    <span
+                        class="stat-number"
+                        id="totalTickets">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        Total Tickets
+                    </span>
+                </div>
+
+                <div class="stat">
+                    <span
+                        class="stat-number"
+                        id="autoResolved">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        Auto Resolved
+                    </span>
+                </div>
+
+                <div class="stat">
+                    <span
+                        class="stat-number"
+                        id="l2Escalated">
+                        0
+                    </span>
+
+                    <span class="stat-label">
+                        L2 Escalated
+                    </span>
+                </div>
+
+            </div>
+
+            <div id="emptyHistory" class="empty-history">
+                No tickets analyzed yet.
+            </div>
+
+            <div
+                id="historyTableContainer"
+                class="table-wrapper"
+                style="display: none;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Status</th>
+                            <th>Category</th>
+                            <th>Error Code</th>
+                            <th>Priority</th>
+                            <th>Assigned To</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyBody">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const HISTORY_KEY = "ai_ticket_history";
+
+
+        function generateTicket() {
+
+            const ticketNumber =
+                Math.floor(
+                    1000 + Math.random() * 9000
+                );
+
+            const customerNumber =
+                Math.floor(
+                    1000 + Math.random() * 9000
+                );
+
+            const transactionNumber =
+                Math.floor(
+                    100000 + Math.random() * 900000
+                );
+
+            const now = new Date();
+
+            const dateTime =
+                now.getFullYear() +
+                "-" +
+                String(
+                    now.getMonth() + 1
+                ).padStart(2, "0") +
+                "-" +
+                String(
+                    now.getDate()
+                ).padStart(2, "0") +
+                " " +
+                String(
+                    now.getHours()
+                ).padStart(2, "0") +
+                ":" +
+                String(
+                    now.getMinutes()
+                ).padStart(2, "0") +
+                ":" +
+                String(
+                    now.getSeconds()
+                ).padStart(2, "0");
+
+
+            document.getElementById("ticket_id").value =
+                "TKT-" + ticketNumber;
+
+            document.getElementById("customer_id").value =
+                "CUST-" + customerNumber;
+
+            document.getElementById("customer_name").value =
+                "Test Customer";
+
+            document.getElementById("transaction_id").value =
+                "TXN-" + transactionNumber;
+
+            document.getElementById("transaction_date_time").value =
+                dateTime;
+
+            document.getElementById("description").value =
+                "My payment failed because I did not have enough balance.";
+
+        }
+
+
+        function getHistory() {
+
+            try {
+
+                const stored =
+                    localStorage.getItem(
+                        HISTORY_KEY
+                    );
+
+                return stored
+                    ? JSON.parse(stored)
+                    : [];
+
+            } catch (error) {
+
+                console.error(
+                    "Could not read ticket history:",
+                    error
+                );
+
+                return [];
+            }
+        }
+
+
+        function saveHistory(history) {
+
+            localStorage.setItem(
+                HISTORY_KEY,
+                JSON.stringify(history)
+            );
+
+        }
+
+
+        function addToHistory(data) {
+
+            const history = getHistory();
+
+            const entry = {
+
+                ticket_id:
+                    data.ticket_id || "-",
+
+                status:
+                    data.status || "UNKNOWN",
+
+                category:
+                    data.category || "-",
+
+                error_code:
+                    data.error_code || "-",
+
+                priority:
+                    data.priority || "-",
+
+                assigned_to:
+                    data.assigned_to || "-",
+
+                timestamp:
+                    new Date().toLocaleString()
+
+            };
+
+
+            history.unshift(entry);
+
+            if (history.length > 20) {
+                history.length = 20;
+            }
+
+
+            saveHistory(history);
+
+            renderHistory();
+
+        }
+
+
+        function getStatusBadge(status) {
+
+            if (status === "AUTO_RESOLVE") {
+
+                return `
+                    <span class="badge badge-auto">
+                        AUTO RESOLVE
+                    </span>
+                `;
+
+            }
+
+
+            if (status === "ESCALATE_L2") {
+
+                return `
+                    <span class="badge badge-l2">
+                        ESCALATE L2
+                    </span>
+                `;
+
+            }
+
+
+            if (
+                status ===
+                "NEED_MORE_INFORMATION"
+            ) {
+
+                return `
+                    <span class="badge badge-info">
+                        NEED MORE INFO
+                    </span>
+                `;
+
+            }
+
+
+            return `
+                <span class="badge">
+                    ${escapeHtml(status)}
+                </span>
+            `;
+
+        }
+
+
+        function escapeHtml(value) {
+
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+
+        }
+
+
+        function renderHistory() {
+
+            const history = getHistory();
+
+            const body =
+                document.getElementById(
+                    "historyBody"
+                );
+
+            const empty =
+                document.getElementById(
+                    "emptyHistory"
+                );
+
+            const table =
+                document.getElementById(
+                    "historyTableContainer"
+                );
+
+            const total =
+                document.getElementById(
+                    "totalTickets"
+                );
+
+            const auto =
+                document.getElementById(
+                    "autoResolved"
+                );
+
+            const l2 =
+                document.getElementById(
+                    "l2Escalated"
+                );
+
+
+            total.innerText =
+                history.length;
+
+            auto.innerText =
+                history.filter(
+                    item =>
+                        item.status ===
+                        "AUTO_RESOLVE"
+                ).length;
+
+            l2.innerText =
+                history.filter(
+                    item =>
+                        item.status ===
+                        "ESCALATE_L2"
+                ).length;
+
+
+            if (history.length === 0) {
+
+                empty.style.display =
+                    "block";
+
+                table.style.display =
+                    "none";
+
+                body.innerHTML = "";
+
+                return;
+            }
+
+
+            empty.style.display =
+                "none";
+
+            table.style.display =
+                "block";
+
+
+            body.innerHTML =
+                history.map(item => {
+
+                    return `
+                        <tr>
+                            <td>
+                                ${escapeHtml(item.ticket_id)}
+                            </td>
+
+                            <td>
+                                ${getStatusBadge(item.status)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(item.category)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(item.error_code)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(item.priority)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(item.assigned_to)}
+                            </td>
+
+                            <td>
+                                ${escapeHtml(item.timestamp)}
+                            </td>
+                        </tr>
+                    `;
+
+                }).join("");
+
+        }
+
+
+        function clearHistory() {
+
+            const confirmed =
+                confirm(
+                    "Are you sure you want to clear ticket history?"
+                );
+
+            if (!confirmed) {
+                return;
+            }
+
+            localStorage.removeItem(
+                HISTORY_KEY
+            );
+
+            renderHistory();
+
+        }
+
+
+        async function analyzeTicket() {
+
+            const button =
+                document.getElementById(
+                    "analyzeButton"
+                );
+
+            const resultCard =
+                document.getElementById(
+                    "resultCard"
+                );
+
+            const statusBox =
+                document.getElementById(
+                    "statusBox"
+                );
+
+            const aiResponse =
+                document.getElementById(
+                    "aiResponse"
+                );
+
+
+            const ticketId =
+                document
+                    .getElementById("ticket_id")
+                    .value
+                    .trim();
+
+            const customerId =
+                document
+                    .getElementById("customer_id")
+                    .value
+                    .trim();
+
+            const customerName =
+                document
+                    .getElementById("customer_name")
+                    .value
+                    .trim();
+
+            const transactionId =
+                document
+                    .getElementById("transaction_id")
+                    .value
+                    .trim();
+
+            const transactionDateTime =
+                document
+                    .getElementById(
+                        "transaction_date_time"
+                    )
+                    .value
+                    .trim();
+
+            const description =
+                document
+                    .getElementById("description")
+                    .value
+                    .trim();
+
+
+            const ticket = {
+
+                ticket_id:
+                    ticketId,
+
+                customer_id:
+                    customerId === ""
+                        ? null
+                        : customerId,
+
+                customer_name:
+                    customerName === ""
+                        ? null
+                        : customerName,
+
+                transaction_id:
+                    transactionId === ""
+                        ? null
+                        : transactionId,
+
+                transaction_date_time:
+                    transactionDateTime === ""
+                        ? null
+                        : transactionDateTime,
+
+                description:
+                    description
+
+            };
+
+
+            console.log(
+                "Ticket being sent:",
+                ticket
+            );
+
+
+            resultCard.style.display =
+                "block";
+
+            statusBox.className =
+                "status";
+
+            statusBox.innerText =
+                "Analyzing ticket...";
+
+            aiResponse.innerText =
+                "";
+
+            button.disabled = true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "http://127.0.0.1:8002/tickets",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify(ticket)
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "API returned HTTP status " +
+                        response.status
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                console.log(
+                    "FastAPI response:",
+                    data
+                );
+
+
+                document
+                    .getElementById(
+                        "resultTicket"
+                    )
+                    .innerText =
+                    data.ticket_id || "-";
+
+                document
+                    .getElementById(
+                        "resultCategory"
+                    )
+                    .innerText =
+                    data.category || "-";
+
+                document
+                    .getElementById(
+                        "resultError"
+                    )
+                    .innerText =
+                    data.error_code || "-";
+
+                document
+                    .getElementById(
+                        "resultIssue"
+                    )
+                    .innerText =
+                    data.issue || "-";
+
+                document
+                    .getElementById(
+                        "resultPriority"
+                    )
+                    .innerText =
+                    data.priority || "-";
+
+                document
+                    .getElementById(
+                        "resultAssigned"
+                    )
+                    .innerText =
+                    data.assigned_to || "-";
+
+
+                if (
+                    data.status ===
+                    "AUTO_RESOLVE"
+                ) {
+
+                    statusBox.className =
+                        "status auto";
+
+                    statusBox.innerText =
+                        "AUTO RESOLVE";
+
+                    aiResponse.innerText =
+                        data.ai_response || "";
+
+                }
+
+
+                else if (
+                    data.status ===
+                    "ESCALATE_L2"
+                ) {
+
+                    statusBox.className =
+                        "status escalate";
+
+                    statusBox.innerText =
+                        "ESCALATE TO L2";
+
+                    aiResponse.innerText =
+                        data.message ||
+                        data.reason ||
+                        "Ticket escalated to L2 Support.";
+
+                }
+
+
+                else if (
+                    data.status ===
+                    "NEED_MORE_INFORMATION"
+                ) {
+
+                    statusBox.className =
+                        "status information";
+
+                    statusBox.innerText =
+                        "NEED MORE INFORMATION";
+
+                    let missing = "";
+
+                    if (
+                        Array.isArray(
+                            data.missing_information
+                        )
+                    ) {
+
+                        missing =
+                            data
+                                .missing_information
+                                .join(", ");
+
+                    }
+
+                    aiResponse.innerText =
+                        (data.message || "") +
+                        "\n\nMissing: " +
+                        missing;
+
+                }
+
+
+                else {
+
+                    statusBox.innerText =
+                        data.status ||
+                        "UNKNOWN";
+
+                    aiResponse.innerText =
+                        data.message || "";
+
+                }
+
+
+                addToHistory(data);
+
+            }
+
+
+            catch (error) {
+
+                console.error(
+                    "API connection error:",
+                    error
+                );
+
+                statusBox.className =
+                    "status escalate";
+
+                statusBox.innerText =
+                    "API CONNECTION ERROR";
+
+                aiResponse.innerText =
+                    "Could not connect to FastAPI.\n\n" +
+                    "Make sure the backend is running on port 8002.\n\n" +
+                    error.message;
+
+            }
+
+
+            finally {
+
+                button.disabled = false;
+
+            }
+
+        }
+
+
+        renderHistory();
+
+    </script>
+
+</body>
+</html>
