@@ -319,6 +319,7 @@
 
                 <div class="field">
                     <label for="ticket_id">Ticket ID</label>
+
                     <input
                         type="text"
                         id="ticket_id"
@@ -327,6 +328,7 @@
 
                 <div class="field">
                     <label for="customer_id">Customer ID</label>
+
                     <input
                         type="text"
                         id="customer_id"
@@ -335,6 +337,7 @@
 
                 <div class="field">
                     <label for="customer_name">Customer Name</label>
+
                     <input
                         type="text"
                         id="customer_name"
@@ -343,6 +346,7 @@
 
                 <div class="field">
                     <label for="transaction_id">Transaction ID</label>
+
                     <input
                         type="text"
                         id="transaction_id"
@@ -446,6 +450,7 @@
         <div class="card">
 
             <div class="history-header">
+
                 <h2>Ticket Dashboard</h2>
 
                 <button
@@ -454,11 +459,13 @@
                     onclick="clearHistory()">
                     Clear History
                 </button>
+
             </div>
 
             <div class="dashboard-stats">
 
                 <div class="stat">
+
                     <span
                         class="stat-number"
                         id="totalTickets">
@@ -468,9 +475,11 @@
                     <span class="stat-label">
                         Total Tickets
                     </span>
+
                 </div>
 
                 <div class="stat">
+
                     <span
                         class="stat-number"
                         id="autoResolved">
@@ -480,9 +489,11 @@
                     <span class="stat-label">
                         Auto Resolved
                     </span>
+
                 </div>
 
                 <div class="stat">
+
                     <span
                         class="stat-number"
                         id="l2Escalated">
@@ -492,12 +503,17 @@
                     <span class="stat-label">
                         L2 Escalated
                     </span>
+
                 </div>
 
             </div>
 
-            <div id="emptyHistory" class="empty-history">
+            <div
+                id="emptyHistory"
+                class="empty-history">
+
                 No tickets analyzed yet.
+
             </div>
 
             <div
@@ -508,6 +524,7 @@
                 <table>
 
                     <thead>
+
                         <tr>
                             <th>Ticket ID</th>
                             <th>Status</th>
@@ -517,10 +534,10 @@
                             <th>Assigned To</th>
                             <th>Time</th>
                         </tr>
+
                     </thead>
 
-                    <tbody id="historyBody">
-                    </tbody>
+                    <tbody id="historyBody"></tbody>
 
                 </table>
 
@@ -536,47 +553,60 @@
         const HISTORY_KEY = "ai_ticket_history";
 
 
+        // Generate a different sample ticket each time
         function generateTicket() {
 
             const ticketNumber =
-                Math.floor(
-                    1000 + Math.random() * 9000
-                );
+                Math.floor(1000 + Math.random() * 9000);
 
             const customerNumber =
-                Math.floor(
-                    1000 + Math.random() * 9000
-                );
+                Math.floor(1000 + Math.random() * 9000);
 
             const transactionNumber =
-                Math.floor(
-                    100000 + Math.random() * 900000
-                );
+                Math.floor(100000 + Math.random() * 900000);
 
             const now = new Date();
 
             const dateTime =
                 now.getFullYear() +
                 "-" +
-                String(
-                    now.getMonth() + 1
-                ).padStart(2, "0") +
+                String(now.getMonth() + 1).padStart(2, "0") +
                 "-" +
-                String(
-                    now.getDate()
-                ).padStart(2, "0") +
+                String(now.getDate()).padStart(2, "0") +
                 " " +
-                String(
-                    now.getHours()
-                ).padStart(2, "0") +
+                String(now.getHours()).padStart(2, "0") +
                 ":" +
-                String(
-                    now.getMinutes()
-                ).padStart(2, "0") +
+                String(now.getMinutes()).padStart(2, "0") +
                 ":" +
-                String(
-                    now.getSeconds()
-                ).padStart(2, "0");
+                String(now.getSeconds()).padStart(2, "0");
+
+
+            const sampleTickets = [
+
+                "My payment failed because I did not have enough balance.",
+
+                "My payment was declined and I need help completing the transaction.",
+
+                "The payment did not go through. Please check and help me resolve the issue.",
+
+                "I tried to make a payment but the transaction was unsuccessful.",
+
+                "My payment failed unexpectedly and I need assistance.",
+
+                "I was unable to complete my payment. Please investigate the issue.",
+
+                "The transaction failed and I would like support with this payment."
+
+            ];
+
+
+            const randomDescription =
+                sampleTickets[
+                    Math.floor(
+                        Math.random() *
+                        sampleTickets.length
+                    )
+                ];
 
 
             document.getElementById("ticket_id").value =
@@ -595,7 +625,7 @@
                 dateTime;
 
             document.getElementById("description").value =
-                "My payment failed because I did not have enough balance.";
+                randomDescription;
 
         }
 
@@ -621,7 +651,9 @@
                 );
 
                 return [];
+
             }
+
         }
 
 
@@ -666,6 +698,7 @@
 
 
             history.unshift(entry);
+
 
             if (history.length > 20) {
                 history.length = 20;
@@ -776,12 +809,14 @@
             total.innerText =
                 history.length;
 
+
             auto.innerText =
                 history.filter(
                     item =>
                         item.status ===
                         "AUTO_RESOLVE"
                 ).length;
+
 
             l2.innerText =
                 history.filter(
@@ -802,6 +837,7 @@
                 body.innerHTML = "";
 
                 return;
+
             }
 
 
@@ -817,33 +853,49 @@
 
                     return `
                         <tr>
+
                             <td>
-                                ${escapeHtml(item.ticket_id)}
+                                ${escapeHtml(
+                                    item.ticket_id
+                                )}
                             </td>
 
                             <td>
-                                ${getStatusBadge(item.status)}
+                                ${getStatusBadge(
+                                    item.status
+                                )}
                             </td>
 
                             <td>
-                                ${escapeHtml(item.category)}
+                                ${escapeHtml(
+                                    item.category
+                                )}
                             </td>
 
                             <td>
-                                ${escapeHtml(item.error_code)}
+                                ${escapeHtml(
+                                    item.error_code
+                                )}
                             </td>
 
                             <td>
-                                ${escapeHtml(item.priority)}
+                                ${escapeHtml(
+                                    item.priority
+                                )}
                             </td>
 
                             <td>
-                                ${escapeHtml(item.assigned_to)}
+                                ${escapeHtml(
+                                    item.assigned_to
+                                )}
                             </td>
 
                             <td>
-                                ${escapeHtml(item.timestamp)}
+                                ${escapeHtml(
+                                    item.timestamp
+                                )}
                             </td>
+
                         </tr>
                     `;
 
@@ -859,9 +911,11 @@
                     "Are you sure you want to clear ticket history?"
                 );
 
+
             if (!confirmed) {
                 return;
             }
+
 
             localStorage.removeItem(
                 HISTORY_KEY
@@ -901,11 +955,13 @@
                     .value
                     .trim();
 
+
             const customerId =
                 document
                     .getElementById("customer_id")
                     .value
                     .trim();
+
 
             const customerName =
                 document
@@ -913,11 +969,13 @@
                     .value
                     .trim();
 
+
             const transactionId =
                 document
                     .getElementById("transaction_id")
                     .value
                     .trim();
+
 
             const transactionDateTime =
                 document
@@ -926,6 +984,7 @@
                     )
                     .value
                     .trim();
+
 
             const description =
                 document
@@ -974,14 +1033,18 @@
             resultCard.style.display =
                 "block";
 
+
             statusBox.className =
                 "status";
+
 
             statusBox.innerText =
                 "Analyzing ticket...";
 
+
             aiResponse.innerText =
                 "";
+
 
             button.disabled = true;
 
@@ -1032,12 +1095,14 @@
                     .innerText =
                     data.ticket_id || "-";
 
+
                 document
                     .getElementById(
                         "resultCategory"
                     )
                     .innerText =
                     data.category || "-";
+
 
                 document
                     .getElementById(
@@ -1046,6 +1111,7 @@
                     .innerText =
                     data.error_code || "-";
 
+
                 document
                     .getElementById(
                         "resultIssue"
@@ -1053,12 +1119,14 @@
                     .innerText =
                     data.issue || "-";
 
+
                 document
                     .getElementById(
                         "resultPriority"
                     )
                     .innerText =
                     data.priority || "-";
+
 
                 document
                     .getElementById(
@@ -1115,7 +1183,9 @@
                     statusBox.innerText =
                         "NEED MORE INFORMATION";
 
+
                     let missing = "";
+
 
                     if (
                         Array.isArray(
@@ -1129,6 +1199,7 @@
                                 .join(", ");
 
                     }
+
 
                     aiResponse.innerText =
                         (data.message || "") +
@@ -1162,11 +1233,14 @@
                     error
                 );
 
+
                 statusBox.className =
                     "status escalate";
 
+
                 statusBox.innerText =
                     "API CONNECTION ERROR";
+
 
                 aiResponse.innerText =
                     "Could not connect to FastAPI.\n\n" +
