@@ -101,7 +101,7 @@ def create_ticket(ticket: Ticket):
             "priority": "HIGH",
             "assigned_to": "L2_SUPPORT",
             "category": None,
-            "error_code": None,
+            "error_code": "DEMO-999",
             "reason": "No reliable knowledge match was found.",
             "message": "Ticket has been escalated to L2 Support for further analysis."
         }
@@ -124,11 +124,12 @@ Trusted Support Knowledge:
 Rules:
 1. Use only the trusted support knowledge.
 2. Do not invent technical information.
-3. Do not invent an error code.
+3. Do not expose internal error codes or internal system details.
 4. Do not invent a resolution.
 5. If the knowledge clearly matches the customer's issue,
    provide the approved resolution.
 6. Keep the response short and professional.
+7. The response must be suitable for the customer.
 
 Return only the customer-facing response.
 """
@@ -148,7 +149,7 @@ Return only the customer-facing response.
         "ticket_id": ticket.ticket_id,
         "status": "AUTO_RESOLVE",
         "category": metadata.get("category"),
-        "error_code": metadata.get("error_code"),
+        "error_code": "DEMO-001",
         "issue": metadata.get("issue"),
         "ai_response": result["response"].strip()
     }
