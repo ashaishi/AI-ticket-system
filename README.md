@@ -28,25 +28,29 @@ An AI-assisted application support system using RAG, ChromaDB, Sentence Transfor
 
 \- Automatic sample ticket generation
 
+\- FastAPI REST API
+
+\- Swagger API documentation
+
 
 
 \## Workflow
 
 
 
-Customer Ticket
+Customer Ticket  
 
-→ FastAPI
+→ FastAPI  
 
-→ Validation
+→ Validation  
 
-→ Embeddings
+→ Embeddings  
 
-→ ChromaDB
+→ ChromaDB  
 
-→ Similarity Decision
+→ Similarity Decision  
 
-→ Ollama
+→ Ollama  
 
 → AUTO\_RESOLVE / ESCALATE\_L2 / NEED\_MORE\_INFORMATION
 
@@ -76,6 +80,8 @@ Customer Ticket
 
 
 
+```text
+
 AI-ticket-system/
 
 ├── backend/
@@ -83,6 +89,12 @@ AI-ticket-system/
 │   ├── main.py
 
 │   ├── requirements.txt
+
+│   ├── knowledge\_base.py
+
+│   ├── vector\_database.py
+
+│   ├── create\_embeddings.py
 
 │   └── ...
 
@@ -93,40 +105,4 @@ AI-ticket-system/
 ├── README.md
 
 └── .gitignore
-
-
-
-\## Local Setup
-
-
-
-Install dependencies:
-
-
-
-pip install -r backend/requirements.txt
-
-
-
-Start the backend:
-
-
-
-python -m uvicorn main:app --port 8002
-
-
-
-Then open:
-
-
-
-frontend/index.html
-
-
-
-\## Note
-
-
-
-The local ChromaDB vector store and Ollama model are not included in this repository.
 
