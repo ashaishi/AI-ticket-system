@@ -30,9 +30,73 @@ client = chromadb.PersistentClient(
     path="./vector_store"
 )
 
-collection = client.get_collection(
+collection = client.get_or_create_collection(
     name="support_knowledge"
 )
+
+
+# =========================================================
+# APPROVED KNOWLEDGE BASE
+# =========================================================
+
+knowledge_base = [
+    {
+        "error_code": "ERR-101",
+        "category": "Payment",
+        "issue": "Insufficient Balance",
+        "resolution": "Ensure sufficient balance and retry the payment."
+    },
+    {
+        "error_code": "ERR-202",
+        "category": "Authentication",
+        "issue": "Authentication Failed",
+        "resolution": "Verify the credentials and retry the operation."
+    },
+    {
+        "error_code": "ERR-303",
+        "category": "Service",
+        "issue": "Service Temporarily Unavailable",
+        "resolution": "Wait for the service to become available and retry."
+    }
+]
+
+
+# =========================================================
+# LOAD KNOWLEDGE BASE
+# =========================================================
+# If the ChromaDB collection is empty, load the approved
+# knowledge automatically.
+#
+# This is important for Render because the local
+# vector_store does not exist on the Render server.
+# =========================================================
+
+if collection.count() == 0:
+
+    for item in knowledge_base:
+
+        text = (
+            f"{item['category']} - "
+            f"{item['issue']} - "
+            f"{item['resolution']}"
+        )
+
+        collection.add(
+            ids=[item["error_code"]],
+            documents=[text],
+            metadatas=[{
+                "error_code": item["error_code"],
+                "category": item["category"],
+                "issue": item["issue"],
+                "resolution": item["resolution"]
+            }]
+        )
+
+    print("Knowledge base loaded successfully.")
+    print(
+        "Knowledge documents:",
+        collection.count()
+    )
 
 
 # =========================================================
@@ -142,8 +206,9 @@ def retrieve_knowledge(ticket_description: str):
     )
 
 
-    # Generic words should not decide
-    # which knowledge article is selected.
+    # =====================================================
+    # GENERIC WORDS
+    # =====================================================
 
     stop_words = {
 
@@ -173,7 +238,25 @@ def retrieve_knowledge(ticket_description: str):
         "transaction",
         "issue",
         "problem",
-        "failed"
+        "failed",
+        "failure",
+        "make",
+        "made",
+        "tried",
+        "try",
+        "want",
+        "need",
+        "can",
+        "you",
+        "me",
+        "this",
+        "that",
+        "not",
+        "do",
+        "does",
+        "did",
+        "was",
+        "were"
 
     }
 
@@ -744,7 +827,7 @@ def create_ticket(ticket: Ticket):
 
 
     # =====================================================
-    # SAVE
+    # SAVE TICKET
     # =====================================================
 
     ticket_store[
@@ -803,6 +886,8 @@ def delete_all_tickets():
 
 
     return {
+
         "message":
             "Ticket history cleared"
+
     }
