@@ -9,9 +9,9 @@ import re
 app = FastAPI(title="AI Ticket Support API")
 
 
-# ---------------------------------------------------------
+# =========================================================
 # CORS
-# ---------------------------------------------------------
+# =========================================================
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,9 +22,9 @@ app.add_middleware(
 )
 
 
-# ---------------------------------------------------------
-# CHROMADB CONFIGURATION
-# ---------------------------------------------------------
+# =========================================================
+# CHROMADB
+# =========================================================
 
 client = chromadb.PersistentClient(
     path="./vector_store"
@@ -35,23 +35,18 @@ collection = client.get_collection(
 )
 
 
-# ---------------------------------------------------------
-# SIMILARITY / MATCHING CONFIGURATION
-# ---------------------------------------------------------
+# =========================================================
+# CONFIGURATION
+# =========================================================
 
 SIMILARITY_THRESHOLD = 0.50
-
-
-# ---------------------------------------------------------
-# TEMPORARY TICKET DATABASE
-# ---------------------------------------------------------
 
 ticket_store = {}
 
 
-# ---------------------------------------------------------
+# =========================================================
 # TICKET MODEL
-# ---------------------------------------------------------
+# =========================================================
 
 class Ticket(BaseModel):
 
@@ -68,9 +63,9 @@ class Ticket(BaseModel):
     description: str
 
 
-# ---------------------------------------------------------
+# =========================================================
 # HOME
-# ---------------------------------------------------------
+# =========================================================
 
 @app.get("/")
 def home():
@@ -82,9 +77,9 @@ def home():
     }
 
 
-# ---------------------------------------------------------
+# =========================================================
 # NORMALIZE TEXT
-# ---------------------------------------------------------
+# =========================================================
 
 def normalize_text(text: str):
 
@@ -99,16 +94,9 @@ def normalize_text(text: str):
     return text
 
 
-# ---------------------------------------------------------
-# LIGHTWEIGHT RAG RETRIEVAL
-# ---------------------------------------------------------
-#
-# Instead of loading SentenceTransformer/PyTorch,
-# this deployment retrieves the most relevant document
-# from the ChromaDB knowledge base using keyword matching.
-#
-# This keeps the public Render service lightweight.
-# ---------------------------------------------------------
+# =========================================================
+# KNOWLEDGE RETRIEVAL
+# =========================================================
 
 def retrieve_knowledge(ticket_description: str):
 
@@ -154,11 +142,141 @@ def retrieve_knowledge(ticket_description: str):
     )
 
 
+    # Generic words should not decide
+    # which knowledge article is selected.
+
+    stop_words = {
+
+        "i",
+        "my",
+        "me",
+        "the",
+        "a",
+        "an",
+        "is",
+        "was",
+        "were",
+        "am",
+        "to",
+        "for",
+        "and",
+        "or",
+        "of",
+        "in",
+        "on",
+        "with",
+        "please",
+        "help",
+        "check",
+        "what",
+        "happened",
+        "transaction",
+        "issue",
+        "problem",
+        "failed"
+
+    }
+
+
+    meaningful_words = (
+        query_words - stop_words
+    )
+
+
+    # =====================================================
+    # APPROVED KEYWORDS
+    # =====================================================
+
+    knowledge_keywords = {
+
+        "ERR-101": {
+
+            "payment",
+            "balance",
+            "insufficient",
+            "funds",
+            "declined",
+            "decline"
+
+        },
+
+        "ERR-202": {
+
+            "authentication",
+            "authenticated",
+            "credential",
+            "credentials",
+            "login",
+            "password",
+            "username",
+            "signin",
+            "sign",
+            "access"
+
+        },
+
+        "ERR-303": {
+
+            "service",
+            "unavailable",
+            "outage",
+            "down",
+            "temporarily",
+            "server",
+            "technical",
+            "maintenance"
+
+        }
+
+    }
+
+
     best_match = None
+
     best_score = 0
 
 
+    # =====================================================
+    # SEARCH KNOWLEDGE
+    # =====================================================
+
     for index, document in enumerate(documents):
+
+        metadata = {}
+
+        if index < len(metadatas):
+
+            metadata = (
+                metadatas[index]
+                or {}
+            )
+
+
+        error_code = metadata.get(
+            "error_code",
+            "DEMO-999"
+        )
+
+
+        allowed_keywords = (
+            knowledge_keywords.get(
+                error_code,
+                set()
+            )
+        )
+
+
+        keyword_matches = (
+            meaningful_words.intersection(
+                allowed_keywords
+            )
+        )
+
+
+        keyword_score = len(
+            keyword_matches
+        )
+
 
         document_words = set(
             normalize_text(
@@ -167,28 +285,27 @@ def retrieve_knowledge(ticket_description: str):
         )
 
 
-        common_words = (
-            query_words
-            .intersection(document_words)
+        document_matches = (
+            meaningful_words.intersection(
+                document_words
+            )
         )
 
 
-        score = len(common_words)
+        document_score = len(
+            document_matches
+        )
+
+
+        score = max(
+            keyword_score,
+            document_score
+        )
 
 
         if score > best_score:
 
             best_score = score
-
-            metadata = {}
-
-            if index < len(metadatas):
-
-                metadata = (
-                    metadatas[index]
-                    or {}
-                )
-
 
             best_match = {
 
@@ -204,14 +321,18 @@ def retrieve_knowledge(ticket_description: str):
             }
 
 
+    # =====================================================
+    # NO MATCH
+    # =====================================================
+
     if best_match is None:
 
         return None
 
 
-    # Require at least one meaningful match
+    # Require at least TWO meaningful matching words.
 
-    if best_score == 0:
+    if best_score < 2:
 
         return None
 
@@ -219,9 +340,9 @@ def retrieve_knowledge(ticket_description: str):
     return best_match
 
 
-# ---------------------------------------------------------
-# GENERATE CUSTOMER RESPONSE
-# ---------------------------------------------------------
+# =========================================================
+# CUSTOMER RESPONSE
+# =========================================================
 
 def generate_customer_response(
     category: str,
@@ -236,24 +357,22 @@ def generate_customer_response(
     )
 
 
-# ---------------------------------------------------------
-# CREATE + ANALYZE TICKET
-# ---------------------------------------------------------
+# =========================================================
+# CREATE TICKET
+# =========================================================
 
 @app.post("/tickets")
 def create_ticket(ticket: Ticket):
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # REQUIRED INFORMATION
-    # -----------------------------------------------------
+    # =====================================================
 
     required_fields = [
 
         "customer_id",
-
         "transaction_id",
-
         "transaction_date_time"
 
     ]
@@ -269,6 +388,7 @@ def create_ticket(ticket: Ticket):
             field
         )
 
+
         if not value:
 
             missing_fields.append(
@@ -276,9 +396,9 @@ def create_ticket(ticket: Ticket):
             )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # NEED MORE INFORMATION
-    # -----------------------------------------------------
+    # =====================================================
 
     if missing_fields:
 
@@ -320,6 +440,9 @@ def create_ticket(ticket: Ticket):
             "issue":
                 ticket.description,
 
+            "rag_score":
+                0,
+
             "reason":
                 "Required ticket information is missing.",
 
@@ -340,18 +463,18 @@ def create_ticket(ticket: Ticket):
         return result
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # RETRIEVE KNOWLEDGE
-    # -----------------------------------------------------
+    # =====================================================
 
     retrieved = retrieve_knowledge(
         ticket.description
     )
 
 
-    # -----------------------------------------------------
-    # NO KNOWLEDGE MATCH
-    # -----------------------------------------------------
+    # =====================================================
+    # NO MATCH → L2
+    # =====================================================
 
     if retrieved is None:
 
@@ -397,7 +520,7 @@ def create_ticket(ticket: Ticket):
                 0,
 
             "reason":
-                "No reliable knowledge-base match was found.",
+                "No reliable approved knowledge-base match was found.",
 
             "message":
                 "Ticket has been escalated to L2 Support for further analysis."
@@ -413,9 +536,9 @@ def create_ticket(ticket: Ticket):
         return result
 
 
-    # -----------------------------------------------------
-    # RETRIEVED KNOWLEDGE
-    # -----------------------------------------------------
+    # =====================================================
+    # KNOWLEDGE FOUND
+    # =====================================================
 
     retrieved_knowledge = (
         retrieved["document"]
@@ -431,10 +554,6 @@ def create_ticket(ticket: Ticket):
         retrieved["score"]
     )
 
-
-    # -----------------------------------------------------
-    # GET METADATA
-    # -----------------------------------------------------
 
     category = metadata.get(
         "category",
@@ -454,9 +573,9 @@ def create_ticket(ticket: Ticket):
     )
 
 
-    # -----------------------------------------------------
+    # =====================================================
     # APPROVED RESOLUTION
-    # -----------------------------------------------------
+    # =====================================================
 
     resolution = ""
 
@@ -487,15 +606,72 @@ def create_ticket(ticket: Ticket):
 
     else:
 
-        resolution = (
-            "Please contact support "
-            "for further assistance."
-        )
+        # Unknown error code must go to L2.
+
+        result = {
+
+            "ticket_id":
+                ticket.ticket_id,
+
+            "customer_id":
+                ticket.customer_id,
+
+            "customer_name":
+                ticket.customer_name,
+
+            "transaction_id":
+                ticket.transaction_id,
+
+            "transaction_date_time":
+                ticket.transaction_date_time,
+
+            "description":
+                ticket.description,
+
+            "status":
+                "ESCALATE_L2",
+
+            "priority":
+                "HIGH",
+
+            "assigned_to":
+                "L2_SUPPORT",
+
+            "category":
+                category,
+
+            "error_code":
+                error_code,
+
+            "issue":
+                issue,
+
+            "rag_score":
+                rag_score,
+
+            "retrieved_knowledge":
+                retrieved_knowledge,
+
+            "reason":
+                "Knowledge-base match does not have an approved automatic resolution.",
+
+            "message":
+                "Ticket has been escalated to L2 Support for further analysis."
+
+        }
 
 
-    # -----------------------------------------------------
-    # AUTO RESOLUTION
-    # -----------------------------------------------------
+        ticket_store[
+            ticket.ticket_id
+        ] = result
+
+
+        return result
+
+
+    # =====================================================
+    # AUTO RESOLVE
+    # =====================================================
 
     ai_response = generate_customer_response(
 
@@ -567,9 +743,9 @@ def create_ticket(ticket: Ticket):
     }
 
 
-    # -----------------------------------------------------
-    # SAVE TICKET
-    # -----------------------------------------------------
+    # =====================================================
+    # SAVE
+    # =====================================================
 
     ticket_store[
         ticket.ticket_id
@@ -579,9 +755,9 @@ def create_ticket(ticket: Ticket):
     return result
 
 
-# ---------------------------------------------------------
+# =========================================================
 # GET ALL TICKETS
-# ---------------------------------------------------------
+# =========================================================
 
 @app.get("/tickets")
 def get_all_tickets():
@@ -591,9 +767,9 @@ def get_all_tickets():
     )
 
 
-# ---------------------------------------------------------
+# =========================================================
 # GET ONE TICKET
-# ---------------------------------------------------------
+# =========================================================
 
 @app.get("/tickets/{ticket_id}")
 def get_ticket(
@@ -608,20 +784,17 @@ def get_ticket(
     if not ticket:
 
         raise HTTPException(
-
             status_code=404,
-
             detail="Ticket not found"
-
         )
 
 
     return ticket
 
 
-# ---------------------------------------------------------
+# =========================================================
 # DELETE ALL TICKETS
-# ---------------------------------------------------------
+# =========================================================
 
 @app.delete("/tickets")
 def delete_all_tickets():
@@ -630,8 +803,6 @@ def delete_all_tickets():
 
 
     return {
-
         "message":
             "Ticket history cleared"
-
     }
