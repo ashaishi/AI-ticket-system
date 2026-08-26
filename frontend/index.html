@@ -1,530 +1,347 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-      content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Ticket Support Console</title>
 
 <style>
-
 * {
     box-sizing: border-box;
 }
 
 body {
-
     margin: 0;
-
-    font-family:
-        Arial,
-        sans-serif;
-
+    font-family: Arial, sans-serif;
     background: #f4f7fb;
-
     color: #1f2937;
 }
 
 .header {
-
     background: #172554;
-
     color: white;
-
     padding: 22px 40px;
 }
 
 .header h1 {
-
     margin: 0;
-
     font-size: 26px;
 }
 
 .header p {
-
     margin: 6px 0 0;
-
     color: #cbd5e1;
 }
 
 .container {
-
     max-width: 1150px;
-
     margin: 30px auto;
-
     padding: 0 20px;
 }
 
 .card {
-
     background: white;
-
     border-radius: 12px;
-
     padding: 25px;
-
     margin-bottom: 25px;
-
-    box-shadow:
-        0 4px 15px
-        rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
 }
 
 .card h2 {
-
     margin-top: 0;
 }
 
 .grid {
-
     display: grid;
-
-    grid-template-columns:
-        1fr 1fr;
-
+    grid-template-columns: 1fr 1fr;
     gap: 18px;
 }
 
 .field {
-
     display: flex;
-
     flex-direction: column;
 }
 
 .field.full {
-
-    grid-column:
-        1 / -1;
+    grid-column: 1 / -1;
 }
 
 label {
-
     font-weight: bold;
-
     margin-bottom: 7px;
 }
 
 input,
 textarea {
-
     padding: 12px;
-
-    border:
-        1px solid #cbd5e1;
-
+    border: 1px solid #cbd5e1;
     border-radius: 7px;
-
     font-size: 14px;
-
     width: 100%;
 }
 
 textarea {
-
     min-height: 110px;
-
     resize: vertical;
 }
 
 button {
-
     margin-top: 20px;
-
     padding: 13px 25px;
-
     border: none;
-
     border-radius: 7px;
-
     background: #2563eb;
-
     color: white;
-
     font-size: 15px;
-
     font-weight: bold;
-
     cursor: pointer;
 }
 
 button:hover {
-
     background: #1d4ed8;
 }
 
 button:disabled {
-
     background: #94a3b8;
-
     cursor: not-allowed;
 }
 
 .generate-button {
-
     background: #16a34a;
-
     margin-right: 10px;
 }
 
 .generate-button:hover {
-
     background: #15803d;
 }
 
 .secondary-button {
-
     margin-top: 0;
-
     background: #475569;
-
     padding: 9px 15px;
-
     font-size: 13px;
 }
 
 .secondary-button:hover {
-
     background: #334155;
 }
 
 .back-button {
-
     background: #475569;
-
     margin-top: 0;
-
     margin-bottom: 20px;
 }
 
 .back-button:hover {
-
     background: #334155;
 }
 
 .result {
-
     display: none;
 }
 
 .status {
-
     padding: 15px;
-
     border-radius: 8px;
-
     font-size: 18px;
-
     font-weight: bold;
-
     margin-bottom: 18px;
-
     background: #e2e8f0;
 }
 
 .auto {
-
     background: #dcfce7;
-
     color: #166534;
 }
 
 .escalate {
-
     background: #fee2e2;
-
     color: #991b1b;
 }
 
 .information {
-
     background: #fef3c7;
-
     color: #92400e;
 }
 
 .result-grid {
-
     display: grid;
-
-    grid-template-columns:
-        1fr 1fr;
-
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
 .result-item {
-
     background: #f8fafc;
-
     padding: 12px;
-
     border-radius: 7px;
 }
 
 .result-item strong {
-
     display: block;
-
     margin-bottom: 5px;
 }
 
 .ai-response {
-
     margin-top: 18px;
-
     padding: 18px;
-
     background: #f8fafc;
-
-    border-left:
-        4px solid #2563eb;
-
+    border-left: 4px solid #2563eb;
     white-space: pre-wrap;
 }
 
 .history-header {
-
     display: flex;
-
-    justify-content:
-        space-between;
-
+    justify-content: space-between;
     align-items: center;
-
     gap: 15px;
-
     margin-bottom: 18px;
 }
 
 .history-header h2 {
-
     margin: 0;
 }
 
 .table-wrapper {
-
     overflow-x: auto;
 }
 
 table {
-
     width: 100%;
-
-    border-collapse:
-        collapse;
-
+    border-collapse: collapse;
     min-width: 850px;
 }
 
 th,
 td {
-
     padding: 12px;
-
     text-align: left;
-
-    border-bottom:
-        1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 th {
-
     background: #f8fafc;
-
     font-size: 13px;
 }
 
 td {
-
     font-size: 14px;
 }
 
 .ticket-link {
-
     color: #2563eb;
-
     font-weight: bold;
-
     cursor: pointer;
-
-    text-decoration:
-        underline;
+    text-decoration: underline;
 }
 
 .ticket-link:hover {
-
     color: #1d4ed8;
 }
 
 .badge {
-
     display: inline-block;
-
     padding: 5px 9px;
-
     border-radius: 999px;
-
     font-size: 12px;
-
     font-weight: bold;
 }
 
 .badge-auto {
-
     background: #dcfce7;
-
     color: #166534;
 }
 
 .badge-l2 {
-
     background: #fee2e2;
-
     color: #991b1b;
 }
 
 .badge-info {
-
     background: #fef3c7;
-
     color: #92400e;
 }
 
 .empty-history {
-
     padding: 20px;
-
     text-align: center;
-
     color: #64748b;
-
     background: #f8fafc;
-
     border-radius: 8px;
 }
 
 .dashboard-stats {
-
     display: grid;
-
-    grid-template-columns:
-        repeat(3,1fr);
-
+    grid-template-columns: repeat(3,1fr);
     gap: 15px;
-
     margin-bottom: 20px;
 }
 
 .stat {
-
     padding: 18px;
-
     background: #f8fafc;
-
     border-radius: 9px;
 }
 
 .stat-number {
-
     display: block;
-
     font-size: 26px;
-
     font-weight: bold;
-
     margin-bottom: 5px;
 }
 
 .stat-label {
-
     color: #64748b;
-
     font-size: 13px;
 }
 
 .detail-grid {
-
     display: grid;
-
-    grid-template-columns:
-        1fr 1fr;
-
+    grid-template-columns: 1fr 1fr;
     gap: 15px;
 }
 
 .detail-box {
-
     padding: 15px;
-
     background: #f8fafc;
-
     border-radius: 8px;
 }
 
 .detail-box strong {
-
     display: block;
-
     margin-bottom: 6px;
-
     color: #475569;
 }
 
 .detail-box.full {
-
-    grid-column:
-        1 / -1;
+    grid-column: 1 / -1;
 }
 
 .detail-value {
-
     font-size: 15px;
-
-    word-break:
-        break-word;
+    word-break: break-word;
 }
 
 .reason-box {
-
     margin-top: 20px;
-
     padding: 18px;
-
     background: #f8fafc;
-
-    border-left:
-        4px solid #f59e0b;
-
+    border-left: 4px solid #f59e0b;
     border-radius: 5px;
 }
 
 .rag-box {
-
     margin-top: 20px;
-
     padding: 18px;
-
     background: #eff6ff;
-
-    border-left:
-        4px solid #2563eb;
-
+    border-left: 4px solid #2563eb;
     border-radius: 5px;
 }
 
 .loading {
-
     padding: 30px;
-
     text-align: center;
-
     color: #64748b;
 }
 
@@ -534,63 +351,44 @@ td {
     .result-grid,
     .dashboard-stats,
     .detail-grid {
-
-        grid-template-columns:
-            1fr;
+        grid-template-columns: 1fr;
     }
 
     .header {
-
         padding: 20px;
     }
 
     .container {
-
         padding: 0 12px;
     }
 
     .history-header {
-
         flex-direction: column;
-
-        align-items:
-            flex-start;
+        align-items: flex-start;
     }
 
     .generate-button {
-
         margin-right: 0;
     }
 
     .detail-box.full {
-
-        grid-column:
-            auto;
+        grid-column: auto;
     }
 }
-
 </style>
-
 </head>
 
 <body>
 
-
 <div class="header">
 
-    <h1>
-        AI Ticket Support Console
-    </h1>
+    <h1>AI Ticket Support Console</h1>
 
-    <p>
-        RAG + ChromaDB + Ollama + FastAPI
-    </p>
+    <p>RAG + ChromaDB + Ollama + FastAPI</p>
 
 </div>
 
-
 <div class="container">
-
 
 <!-- CREATE TICKET -->
 
@@ -598,9 +396,7 @@ td {
 
 <h2>Create Support Ticket</h2>
 
-
 <div class="grid">
-
 
 <div class="field">
 
@@ -613,7 +409,6 @@ td {
 
 </div>
 
-
 <div class="field">
 
 <label>Customer ID</label>
@@ -624,7 +419,6 @@ td {
     placeholder="CUST-1001">
 
 </div>
-
 
 <div class="field">
 
@@ -637,7 +431,6 @@ td {
 
 </div>
 
-
 <div class="field">
 
 <label>Transaction ID</label>
@@ -649,36 +442,28 @@ td {
 
 </div>
 
-
 <div class="field">
 
-<label>
-Transaction Date/Time
-</label>
+<label>Transaction Date/Time</label>
 
 <input
     type="text"
     id="transaction_date_time"
-    placeholder="2026-08-25 13:30:00">
+    placeholder="2026-08-26 18:30:00">
 
 </div>
-
 
 <div class="field full">
 
-<label>
-Customer Issue
-</label>
+<label>Customer Issue</label>
 
 <textarea
     id="description"
-    placeholder="Describe the customer's payment issue..."></textarea>
+    placeholder="Describe the customer's issue..."></textarea>
 
 </div>
 
-
 </div>
-
 
 <button
     type="button"
@@ -689,7 +474,6 @@ Generate Sample Ticket
 
 </button>
 
-
 <button
     id="analyzeButton"
     type="button"
@@ -699,9 +483,7 @@ Analyze Ticket
 
 </button>
 
-
 </div>
-
 
 <!-- CURRENT ANALYSIS -->
 
@@ -709,10 +491,7 @@ Analyze Ticket
     class="card result"
     id="resultCard">
 
-<h2>
-AI Ticket Analysis
-</h2>
-
+<h2>AI Ticket Analysis</h2>
 
 <div
     id="statusBox"
@@ -722,9 +501,7 @@ Analyzing ticket...
 
 </div>
 
-
 <div class="result-grid">
-
 
 <div class="result-item">
 
@@ -734,7 +511,6 @@ Analyzing ticket...
 
 </div>
 
-
 <div class="result-item">
 
 <strong>Category</strong>
@@ -742,7 +518,6 @@ Analyzing ticket...
 <span id="resultCategory">-</span>
 
 </div>
-
 
 <div class="result-item">
 
@@ -752,7 +527,6 @@ Analyzing ticket...
 
 </div>
 
-
 <div class="result-item">
 
 <strong>Issue</strong>
@@ -760,7 +534,6 @@ Analyzing ticket...
 <span id="resultIssue">-</span>
 
 </div>
-
 
 <div class="result-item">
 
@@ -770,7 +543,6 @@ Analyzing ticket...
 
 </div>
 
-
 <div class="result-item">
 
 <strong>Assigned To</strong>
@@ -779,18 +551,14 @@ Analyzing ticket...
 
 </div>
 
-
 </div>
-
 
 <div
     class="ai-response"
     id="aiResponse">
 </div>
 
-
 </div>
-
 
 <!-- TICKET DETAILS -->
 
@@ -807,21 +575,14 @@ Analyzing ticket...
 
 </button>
 
-
-<h2>
-Ticket Details
-</h2>
-
+<h2>Ticket Details</h2>
 
 <div
     id="detailsStatus"
     class="status">
-
 </div>
 
-
 <div class="detail-grid">
-
 
 <div class="detail-box">
 
@@ -834,7 +595,6 @@ Ticket Details
 
 </div>
 
-
 <div class="detail-box">
 
 <strong>Status</strong>
@@ -845,7 +605,6 @@ Ticket Details
 </div>
 
 </div>
-
 
 <div class="detail-box">
 
@@ -858,7 +617,6 @@ Ticket Details
 
 </div>
 
-
 <div class="detail-box">
 
 <strong>Customer Name</strong>
@@ -869,7 +627,6 @@ Ticket Details
 </div>
 
 </div>
-
 
 <div class="detail-box">
 
@@ -882,7 +639,6 @@ Ticket Details
 
 </div>
 
-
 <div class="detail-box">
 
 <strong>Transaction Date/Time</strong>
@@ -893,7 +649,6 @@ Ticket Details
 </div>
 
 </div>
-
 
 <div class="detail-box full">
 
@@ -906,7 +661,6 @@ Ticket Details
 
 </div>
 
-
 <div class="detail-box">
 
 <strong>Category</strong>
@@ -917,7 +671,6 @@ Ticket Details
 </div>
 
 </div>
-
 
 <div class="detail-box">
 
@@ -930,7 +683,6 @@ Ticket Details
 
 </div>
 
-
 <div class="detail-box">
 
 <strong>Priority</strong>
@@ -941,7 +693,6 @@ Ticket Details
 </div>
 
 </div>
-
 
 <div class="detail-box">
 
@@ -954,59 +705,40 @@ Ticket Details
 
 </div>
 
-
 </div>
-
 
 <div
     id="ragBox"
     class="rag-box">
 
-<strong>
-RAG Analysis
-</strong>
+<strong>RAG Analysis</strong>
 
 <p>
-Similarity Distance:
-<span id="detailRagDistance">
--
-</span>
+RAG Match Score:
+<span id="detailRagScore">-</span>
 </p>
 
 </div>
-
 
 <div
     id="reasonBox"
     class="reason-box">
 
-<strong>
-AI Decision Reason
-</strong>
+<strong>AI Decision Reason</strong>
 
-<p
-    id="detailReason">
-</p>
+<p id="detailReason"></p>
 
 </div>
 
+<div class="ai-response">
 
-<div
-    class="ai-response">
+<strong>AI Response / Resolution</strong>
 
-<strong>
-AI Response / Resolution
-</strong>
-
-<div
-    id="detailAiResponse">
-</div>
+<div id="detailAiResponse"></div>
 
 </div>
 
-
 </div>
-
 
 <!-- DASHBOARD -->
 
@@ -1014,12 +746,9 @@ AI Response / Resolution
     class="card"
     id="dashboardCard">
 
-
 <div class="history-header">
 
-<h2>
-Ticket Dashboard
-</h2>
+<h2>Ticket Dashboard</h2>
 
 <button
     type="button"
@@ -1032,9 +761,7 @@ Clear History
 
 </div>
 
-
 <div class="dashboard-stats">
-
 
 <div class="stat">
 
@@ -1054,7 +781,6 @@ Total Tickets
 
 </div>
 
-
 <div class="stat">
 
 <span
@@ -1072,7 +798,6 @@ Auto Resolved
 </span>
 
 </div>
-
 
 <div class="stat">
 
@@ -1092,9 +817,7 @@ L2 Escalated
 
 </div>
 
-
 </div>
-
 
 <div
     id="emptyHistory"
@@ -1103,7 +826,6 @@ L2 Escalated
 No tickets analyzed yet.
 
 </div>
-
 
 <div
     id="historyTableContainer"
@@ -1117,294 +839,115 @@ No tickets analyzed yet.
 <tr>
 
 <th>Ticket ID</th>
-
 <th>Status</th>
-
 <th>Category</th>
-
 <th>Error Code</th>
-
 <th>Priority</th>
-
 <th>Assigned To</th>
-
 <th>Time</th>
 
 </tr>
 
 </thead>
 
-<tbody
-    id="historyBody">
-</tbody>
+<tbody id="historyBody"></tbody>
 
 </table>
 
 </div>
 
-
 </div>
 
-
 </div>
-
 
 <script>
 
+/* =====================================================
+LIVE RENDER BACKEND
+===================================================== */
 
 const API_URL =
-    "http://127.0.0.1:8002";
+    "https://ai-ticket-system-r3ep.onrender.com";
 
 
-const HISTORY_KEY =
-    "ai_ticket_history";
-
-
-/* -----------------------------------------
+/* =====================================================
 GENERATE SAMPLE TICKET
------------------------------------------ */
+===================================================== */
 
 function generateTicket() {
 
     const ticketNumber =
-        Math.floor(
-            1000 +
-            Math.random() *
-            9000
-        );
-
+        Math.floor(1000 + Math.random() * 9000);
 
     const customerNumber =
-        Math.floor(
-            1000 +
-            Math.random() *
-            9000
-        );
-
+        Math.floor(1000 + Math.random() * 9000);
 
     const transactionNumber =
-        Math.floor(
-            100000 +
-            Math.random() *
-            900000
-        );
+        Math.floor(100000 + Math.random() * 900000);
 
-
-    const now =
-        new Date();
-
+    const now = new Date();
 
     const dateTime =
         now.getFullYear() +
         "-" +
-        String(
-            now.getMonth() + 1
-        ).padStart(2,"0") +
+        String(now.getMonth() + 1).padStart(2, "0") +
         "-" +
-        String(
-            now.getDate()
-        ).padStart(2,"0") +
+        String(now.getDate()).padStart(2, "0") +
         " " +
-        String(
-            now.getHours()
-        ).padStart(2,"0") +
+        String(now.getHours()).padStart(2, "0") +
         ":" +
-        String(
-            now.getMinutes()
-        ).padStart(2,"0") +
+        String(now.getMinutes()).padStart(2, "0") +
         ":" +
-        String(
-            now.getSeconds()
-        ).padStart(2,"0");
-
+        String(now.getSeconds()).padStart(2, "0");
 
     const sampleTickets = [
 
-        "My payment failed because I did not have enough balance.",
+        "I tried to make a payment, but the transaction was declined. Please check what happened.",
 
-        "My payment was declined and I need help completing the transaction.",
+        "I am unable to complete my payment. Please help me.",
 
-        "The payment did not go through. Please check and help me resolve the issue.",
+        "My payment was declined. Please investigate this issue.",
 
-        "I tried to make a payment but the transaction was unsuccessful.",
+        "I could not complete the payment and need assistance.",
 
-        "My payment failed unexpectedly and I need assistance.",
-
-        "I was unable to complete my payment. Please investigate the issue."
+        "My payment transaction failed. Please check the issue."
 
     ];
-
 
     const description =
         sampleTickets[
             Math.floor(
-                Math.random() *
-                sampleTickets.length
+                Math.random() * sampleTickets.length
             )
         ];
 
+    document.getElementById("ticket_id").value =
+        "TKT-" + ticketNumber;
 
-    document.getElementById(
-        "ticket_id"
-    ).value =
-        "TKT-" +
-        ticketNumber;
+    document.getElementById("customer_id").value =
+        "CUST-" + customerNumber;
 
-
-    document.getElementById(
-        "customer_id"
-    ).value =
-        "CUST-" +
-        customerNumber;
-
-
-    document.getElementById(
-        "customer_name"
-    ).value =
+    document.getElementById("customer_name").value =
         "Test Customer";
 
+    document.getElementById("transaction_id").value =
+        "TXN-" + transactionNumber;
 
-    document.getElementById(
-        "transaction_id"
-    ).value =
-        "TXN-" +
-        transactionNumber;
-
-
-    document.getElementById(
-        "transaction_date_time"
-    ).value =
+    document.getElementById("transaction_date_time").value =
         dateTime;
 
-
-    document.getElementById(
-        "description"
-    ).value =
+    document.getElementById("description").value =
         description;
-
 }
 
 
-/* -----------------------------------------
-LOCAL HISTORY
------------------------------------------ */
-
-function getHistory() {
-
-    try {
-
-        const stored =
-            localStorage.getItem(
-                HISTORY_KEY
-            );
-
-        return stored
-            ? JSON.parse(stored)
-            : [];
-
-    }
-
-    catch(error) {
-
-        return [];
-
-    }
-
-}
-
-
-function saveHistory(history) {
-
-    localStorage.setItem(
-        HISTORY_KEY,
-        JSON.stringify(history)
-    );
-
-}
-
-
-/* -----------------------------------------
-ADD HISTORY
------------------------------------------ */
-
-function addToHistory(data) {
-
-    const history =
-        getHistory();
-
-
-    const entry = {
-
-        ticket_id:
-            data.ticket_id || "-",
-
-        status:
-            data.status || "UNKNOWN",
-
-        category:
-            data.category || "-",
-
-        error_code:
-            data.error_code || "-",
-
-        priority:
-            data.priority || "-",
-
-        assigned_to:
-            data.assigned_to || "-",
-
-        timestamp:
-            new Date().toLocaleString()
-
-    };
-
-
-    const existingIndex =
-        history.findIndex(
-            item =>
-                item.ticket_id ===
-                entry.ticket_id
-        );
-
-
-    if(existingIndex >= 0) {
-
-        history[existingIndex] =
-            entry;
-
-    }
-
-    else {
-
-        history.unshift(entry);
-
-    }
-
-
-    if(history.length > 20) {
-
-        history.length = 20;
-
-    }
-
-
-    saveHistory(history);
-
-    renderHistory();
-
-}
-
-
-/* -----------------------------------------
+/* =====================================================
 STATUS BADGE
------------------------------------------ */
+===================================================== */
 
 function getStatusBadge(status) {
 
-    if(
-        status ===
-        "AUTO_RESOLVE"
-    ) {
+    if (status === "AUTO_RESOLVE") {
 
         return `
             <span class="badge badge-auto">
@@ -1414,11 +957,7 @@ function getStatusBadge(status) {
 
     }
 
-
-    if(
-        status ===
-        "ESCALATE_L2"
-    ) {
+    if (status === "ESCALATE_L2") {
 
         return `
             <span class="badge badge-l2">
@@ -1428,11 +967,7 @@ function getStatusBadge(status) {
 
     }
 
-
-    if(
-        status ===
-        "NEED_MORE_INFORMATION"
-    ) {
+    if (status === "NEED_MORE_INFORMATION") {
 
         return `
             <span class="badge badge-info">
@@ -1442,128 +977,89 @@ function getStatusBadge(status) {
 
     }
 
-
     return `
         <span class="badge">
             ${escapeHtml(status)}
         </span>
     `;
-
 }
 
 
-/* -----------------------------------------
+/* =====================================================
 HTML SECURITY
------------------------------------------ */
+===================================================== */
 
 function escapeHtml(value) {
 
     return String(value ?? "")
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
-        )
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
 
 
-/* -----------------------------------------
-RENDER DASHBOARD
------------------------------------------ */
+/* =====================================================
+RENDER DASHBOARD FROM LIVE BACKEND
+===================================================== */
 
-function renderHistory() {
+function renderHistory(tickets) {
 
     const history =
-        getHistory();
-
+        Array.isArray(tickets)
+            ? tickets
+            : [];
 
     const body =
-        document.getElementById(
-            "historyBody"
-        );
-
+        document.getElementById("historyBody");
 
     const empty =
-        document.getElementById(
-            "emptyHistory"
-        );
-
+        document.getElementById("emptyHistory");
 
     const table =
-        document.getElementById(
-            "historyTableContainer"
-        );
+        document.getElementById("historyTableContainer");
 
 
-    document.getElementById(
-        "totalTickets"
-    ).innerText =
+    document.getElementById("totalTickets").innerText =
         history.length;
 
 
-    document.getElementById(
-        "autoResolved"
-    ).innerText =
+    document.getElementById("autoResolved").innerText =
         history.filter(
             item =>
-                item.status ===
-                "AUTO_RESOLVE"
+                item.status === "AUTO_RESOLVE"
         ).length;
 
 
-    document.getElementById(
-        "l2Escalated"
-    ).innerText =
+    document.getElementById("l2Escalated").innerText =
         history.filter(
             item =>
-                item.status ===
-                "ESCALATE_L2"
+                item.status === "ESCALATE_L2"
         ).length;
 
 
-    if(history.length === 0) {
+    if (history.length === 0) {
 
-        empty.style.display =
-            "block";
+        empty.style.display = "block";
 
-        table.style.display =
-            "none";
+        table.style.display = "none";
 
         body.innerHTML = "";
 
         return;
-
     }
 
 
-    empty.style.display =
-        "none";
+    empty.style.display = "none";
 
-    table.style.display =
-        "block";
+    table.style.display = "block";
 
 
     body.innerHTML =
-        history.map(
-            item => {
+        history.map(item => {
 
-                return `
+            return `
 
                 <tr>
 
@@ -1573,90 +1069,159 @@ function renderHistory() {
                             class="ticket-link"
                             onclick="openTicketDetails('${escapeHtml(item.ticket_id)}')">
 
-                            ${escapeHtml(
-                                item.ticket_id
-                            )}
+                            ${escapeHtml(item.ticket_id)}
 
                         </span>
 
                     </td>
 
                     <td>
-                        ${getStatusBadge(
-                            item.status
-                        )}
+                        ${getStatusBadge(item.status)}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(item.category || "-")}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(item.error_code || "-")}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(item.priority || "-")}
+                    </td>
+
+                    <td>
+                        ${escapeHtml(item.assigned_to || "-")}
                     </td>
 
                     <td>
                         ${escapeHtml(
-                            item.category
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.error_code
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.priority
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.assigned_to
-                        )}
-                    </td>
-
-                    <td>
-                        ${escapeHtml(
-                            item.timestamp
+                            item.transaction_date_time ||
+                            item.created_at ||
+                            "-"
                         )}
                     </td>
 
                 </tr>
 
-                `;
+            `;
 
-            }
-        ).join("");
-
+        }).join("");
 }
 
 
-/* -----------------------------------------
+/* =====================================================
+LOAD TICKETS FROM LIVE BACKEND
+===================================================== */
+
+async function loadTickets() {
+
+    const empty =
+        document.getElementById("emptyHistory");
+
+    try {
+
+        empty.innerText =
+            "Loading tickets from live backend...";
+
+        const response =
+            await fetch(
+                API_URL + "/tickets"
+            );
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
+
+        const data =
+            await response.json();
+
+
+        /*
+        Backend may return either:
+
+        [
+            ticket1,
+            ticket2
+        ]
+
+        OR
+
+        {
+            "tickets": [...]
+        }
+        */
+
+        const tickets =
+            Array.isArray(data)
+                ? data
+                : (
+                    Array.isArray(data.tickets)
+                        ? data.tickets
+                        : []
+                );
+
+
+        renderHistory(tickets);
+
+
+    }
+    catch(error) {
+
+        console.error(
+            "Could not load tickets:",
+            error
+        );
+
+        empty.style.display = "block";
+
+        empty.innerText =
+            "Unable to load tickets from live backend.";
+
+        document.getElementById(
+            "historyTableContainer"
+        ).style.display = "none";
+
+        document.getElementById(
+            "totalTickets"
+        ).innerText = "0";
+
+        document.getElementById(
+            "autoResolved"
+        ).innerText = "0";
+
+        document.getElementById(
+            "l2Escalated"
+        ).innerText = "0";
+    }
+}
+
+
+/* =====================================================
 OPEN TICKET DETAILS
------------------------------------------ */
+===================================================== */
 
 async function openTicketDetails(ticketId) {
 
     const dashboard =
-        document.getElementById(
-            "dashboardCard"
-        );
-
+        document.getElementById("dashboardCard");
 
     const details =
-        document.getElementById(
-            "ticketDetailsCard"
-        );
+        document.getElementById("ticketDetailsCard");
 
 
-    dashboard.style.display =
-        "none";
+    dashboard.style.display = "none";
 
-
-    details.style.display =
-        "block";
+    details.style.display = "block";
 
 
     document.getElementById(
         "detailsStatus"
-    ).className =
-        "status";
+    ).className = "status";
 
 
     document.getElementById(
@@ -1671,18 +1236,16 @@ async function openTicketDetails(ticketId) {
             await fetch(
                 API_URL +
                 "/tickets/" +
-                encodeURIComponent(
-                    ticketId
-                )
+                encodeURIComponent(ticketId)
             );
 
 
-        if(!response.ok) {
+        if (!response.ok) {
 
             throw new Error(
-                "Ticket not found"
+                "Ticket not found. HTTP " +
+                response.status
             );
-
         }
 
 
@@ -1690,12 +1253,10 @@ async function openTicketDetails(ticketId) {
             await response.json();
 
 
-        displayTicketDetails(
-            data
-        );
+        displayTicketDetails(data);
+
 
     }
-
     catch(error) {
 
         document.getElementById(
@@ -1714,15 +1275,13 @@ async function openTicketDetails(ticketId) {
             "detailDescription"
         ).innerText =
             error.message;
-
     }
-
 }
 
 
-/* -----------------------------------------
-DISPLAY DETAILS
------------------------------------------ */
+/* =====================================================
+DISPLAY TICKET DETAILS
+===================================================== */
 
 function displayTicketDetails(data) {
 
@@ -1732,10 +1291,7 @@ function displayTicketDetails(data) {
         );
 
 
-    if(
-        data.status ===
-        "AUTO_RESOLVE"
-    ) {
+    if (data.status === "AUTO_RESOLVE") {
 
         statusBox.className =
             "status auto";
@@ -1745,10 +1301,7 @@ function displayTicketDetails(data) {
 
     }
 
-    else if(
-        data.status ===
-        "ESCALATE_L2"
-    ) {
+    else if (data.status === "ESCALATE_L2") {
 
         statusBox.className =
             "status escalate";
@@ -1764,173 +1317,140 @@ function displayTicketDetails(data) {
             "status information";
 
         statusBox.innerText =
-            data.status ||
-            "UNKNOWN";
-
+            data.status || "UNKNOWN";
     }
 
 
-    document.getElementById(
-        "detailTicketId"
-    ).innerText =
+    document.getElementById("detailTicketId").innerText =
         data.ticket_id || "-";
 
-
-    document.getElementById(
-        "detailStatus"
-    ).innerText =
+    document.getElementById("detailStatus").innerText =
         data.status || "-";
 
-
-    document.getElementById(
-        "detailCustomerId"
-    ).innerText =
+    document.getElementById("detailCustomerId").innerText =
         data.customer_id || "-";
 
-
-    document.getElementById(
-        "detailCustomerName"
-    ).innerText =
+    document.getElementById("detailCustomerName").innerText =
         data.customer_name || "-";
 
-
-    document.getElementById(
-        "detailTransactionId"
-    ).innerText =
+    document.getElementById("detailTransactionId").innerText =
         data.transaction_id || "-";
 
-
-    document.getElementById(
-        "detailTransactionTime"
-    ).innerText =
+    document.getElementById("detailTransactionTime").innerText =
         data.transaction_date_time || "-";
 
-
-    document.getElementById(
-        "detailDescription"
-    ).innerText =
+    document.getElementById("detailDescription").innerText =
         data.description || "-";
 
-
-    document.getElementById(
-        "detailCategory"
-    ).innerText =
+    document.getElementById("detailCategory").innerText =
         data.category || "-";
 
-
-    document.getElementById(
-        "detailErrorCode"
-    ).innerText =
+    document.getElementById("detailErrorCode").innerText =
         data.error_code || "-";
 
-
-    document.getElementById(
-        "detailPriority"
-    ).innerText =
+    document.getElementById("detailPriority").innerText =
         data.priority || "-";
 
-
-    document.getElementById(
-        "detailAssigned"
-    ).innerText =
+    document.getElementById("detailAssigned").innerText =
         data.assigned_to || "-";
 
+    document.getElementById("detailRagScore").innerText =
+        data.rag_score ?? "-";
 
-    document.getElementById(
-        "detailRagDistance"
-    ).innerText =
-        data.rag_distance ?? "-";
-
-
-    document.getElementById(
-        "detailReason"
-    ).innerText =
+    document.getElementById("detailReason").innerText =
         data.reason ||
         data.message ||
         "-";
 
-
-    document.getElementById(
-        "detailAiResponse"
-    ).innerText =
+    document.getElementById("detailAiResponse").innerText =
         data.ai_response ||
+        data.resolution ||
         data.message ||
         data.reason ||
         "-";
-
 }
 
 
-/* -----------------------------------------
+/* =====================================================
 CLOSE DETAILS
------------------------------------------ */
+===================================================== */
 
 function closeTicketDetails() {
 
     document.getElementById(
         "ticketDetailsCard"
-    ).style.display =
-        "none";
+    ).style.display = "none";
 
 
     document.getElementById(
         "dashboardCard"
-    ).style.display =
-        "block";
+    ).style.display = "block";
 
+
+    loadTickets();
 }
 
 
-/* -----------------------------------------
-CLEAR HISTORY
------------------------------------------ */
+/* =====================================================
+CLEAR LIVE BACKEND TICKETS
+===================================================== */
 
 async function clearHistory() {
 
     const confirmed =
         confirm(
-            "Are you sure you want to clear ticket history?"
+            "Are you sure you want to delete all tickets?"
         );
 
 
-    if(!confirmed) {
-
+    if (!confirmed) {
         return;
-
     }
 
 
     try {
 
-        await fetch(
-            API_URL + "/tickets",
-            {
-                method: "DELETE"
-            }
+        const response =
+            await fetch(
+                API_URL + "/tickets",
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " + response.status
+            );
+        }
+
+
+        alert(
+            "All tickets have been deleted."
         );
 
-    }
 
+        loadTickets();
+
+
+    }
     catch(error) {
 
         console.error(error);
 
+        alert(
+            "Could not delete tickets from the live backend.\n\n" +
+            error.message
+        );
     }
-
-
-    localStorage.removeItem(
-        HISTORY_KEY
-    );
-
-
-    renderHistory();
-
 }
 
 
-/* -----------------------------------------
+/* =====================================================
 ANALYZE TICKET
------------------------------------------ */
+===================================================== */
 
 async function analyzeTicket() {
 
@@ -1939,18 +1459,15 @@ async function analyzeTicket() {
             "analyzeButton"
         );
 
-
     const resultCard =
         document.getElementById(
             "resultCard"
         );
 
-
     const statusBox =
         document.getElementById(
             "statusBox"
         );
-
 
     const aiResponse =
         document.getElementById(
@@ -1961,75 +1478,54 @@ async function analyzeTicket() {
     const ticket = {
 
         ticket_id:
-            document
-            .getElementById(
+            document.getElementById(
                 "ticket_id"
-            )
-            .value
-            .trim(),
+            ).value.trim(),
 
         customer_id:
-            document
-            .getElementById(
+            document.getElementById(
                 "customer_id"
-            )
-            .value
-            .trim() || null,
+            ).value.trim() || null,
 
         customer_name:
-            document
-            .getElementById(
+            document.getElementById(
                 "customer_name"
-            )
-            .value
-            .trim() || null,
+            ).value.trim() || null,
 
         transaction_id:
-            document
-            .getElementById(
+            document.getElementById(
                 "transaction_id"
-            )
-            .value
-            .trim() || null,
+            ).value.trim() || null,
 
         transaction_date_time:
-            document
-            .getElementById(
+            document.getElementById(
                 "transaction_date_time"
-            )
-            .value
-            .trim() || null,
+            ).value.trim() || null,
 
         description:
-            document
-            .getElementById(
+            document.getElementById(
                 "description"
-            )
-            .value
-            .trim()
-
+            ).value.trim()
     };
 
 
-    if(!ticket.ticket_id) {
+    if (!ticket.ticket_id) {
 
         alert(
             "Please enter Ticket ID."
         );
 
         return;
-
     }
 
 
-    if(!ticket.description) {
+    if (!ticket.description) {
 
         alert(
             "Please enter the customer issue."
         );
 
         return;
-
     }
 
 
@@ -2042,7 +1538,7 @@ async function analyzeTicket() {
 
 
     statusBox.innerText =
-        "Analyzing ticket...";
+        "Analyzing ticket using live AI backend...";
 
 
     aiResponse.innerText =
@@ -2058,44 +1554,63 @@ async function analyzeTicket() {
         const response =
             await fetch(
 
-                API_URL +
-                "/tickets",
+                API_URL + "/tickets",
 
                 {
 
-                    method:
-                        "POST",
+                    method: "POST",
 
                     headers: {
-
                         "Content-Type":
                             "application/json"
-
                     },
 
                     body:
-                        JSON.stringify(
-                            ticket
-                        )
+                        JSON.stringify(ticket)
+                }
+            );
 
+
+        if (!response.ok) {
+
+            let errorMessage =
+                "API returned HTTP " +
+                response.status;
+
+
+            try {
+
+                const errorData =
+                    await response.json();
+
+
+                if (errorData.detail) {
+
+                    errorMessage =
+                        typeof errorData.detail === "string"
+                            ? errorData.detail
+                            : JSON.stringify(
+                                errorData.detail
+                            );
                 }
 
-            );
+            }
+            catch(error) {
+                // Ignore JSON parsing error.
+            }
 
-
-        if(!response.ok) {
 
             throw new Error(
-                "API returned HTTP " +
-                response.status
+                errorMessage
             );
-
         }
 
 
         const data =
             await response.json();
 
+
+        /* RESULT SUMMARY */
 
         document.getElementById(
             "resultTicket"
@@ -2133,9 +1648,10 @@ async function analyzeTicket() {
             data.assigned_to || "-";
 
 
-        if(
-            data.status ===
-            "AUTO_RESOLVE"
+        /* STATUS */
+
+        if (
+            data.status === "AUTO_RESOLVE"
         ) {
 
             statusBox.className =
@@ -2147,14 +1663,14 @@ async function analyzeTicket() {
 
             aiResponse.innerText =
                 data.ai_response ||
+                data.resolution ||
                 data.message ||
                 "";
-
         }
 
-        else if(
-            data.status ===
-            "ESCALATE_L2"
+
+        else if (
+            data.status === "ESCALATE_L2"
         ) {
 
             statusBox.className =
@@ -2168,8 +1684,8 @@ async function analyzeTicket() {
                 data.message ||
                 data.reason ||
                 "";
-
         }
+
 
         else {
 
@@ -2185,30 +1701,26 @@ async function analyzeTicket() {
                 data.message ||
                 data.reason ||
                 "";
-
         }
 
 
-        addToHistory(
-            data
-        );
+        /* SHOW DETAILS */
+
+        displayTicketDetails(data);
 
 
         /*
-        Automatically show the
-        newly analyzed ticket.
+        Reload dashboard from LIVE backend
         */
 
-        displayTicketDetails(
-            data
-        );
+        await loadTickets();
 
 
     }
-
     catch(error) {
 
         console.error(
+            "Ticket API Error:",
             error
         );
 
@@ -2223,12 +1735,15 @@ async function analyzeTicket() {
 
         aiResponse.innerText =
 
-            "Could not connect to FastAPI.\n\n" +
+            "Could not connect to the live FastAPI backend.\n\n" +
 
-            "Make sure the backend is running on port 8002.\n\n" +
+            "Live API:\n" +
+
+            API_URL +
+
+            "\n\nError:\n" +
 
             error.message;
-
     }
 
 
@@ -2236,20 +1751,18 @@ async function analyzeTicket() {
 
         button.disabled =
             false;
-
     }
-
 }
 
 
-/* -----------------------------------------
-INITIALIZE
------------------------------------------ */
+/* =====================================================
+INITIALIZE LIVE DASHBOARD
+===================================================== */
 
-renderHistory();
+loadTickets();
 
 </script>
 
 </body>
-
 </html>
+```
